@@ -20,12 +20,25 @@ class CRUDBase:
         db_objs = await session.execute(select(self.model))
         return db_objs.scalars().all()
 
-    async def create(self, obj_in, session: AsyncSession):
+    async def create(
+        self,
+        obj_in,
+        session: AsyncSession,
+        commit: bool = True,  # <-- опциональное поле для транзакций
+    ):
         obj_in_data = obj_in.model_dump()
         db_obj = self.model(**obj_in_data)
         session.add(db_obj)
-        await session.commit()
-        await session.refresh(db_obj)
+
+        if commit:
+            # Обычное поведение: сразу сохраняем в БД
+            await session.commit()
+            await session.refresh(db_obj)
+        else:
+            # только отправляем INSERT в БД (чтобы получить ID),
+            # но транзакцию не закрываем. Коммит делаем не тут.
+            await session.flush()
+
         return db_obj
 
     async def update(self, db_obj, obj_in, session: AsyncSession):

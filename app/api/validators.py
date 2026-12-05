@@ -1,8 +1,8 @@
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.crud.charity_project import charity_project_crud
-from app.models.charity_project import CharityProject
+from app.crud import charity_project_crud
+from app.models import CharityProject
 
 
 async def check_name_duplicate(
@@ -53,10 +53,16 @@ async def check_project_before_edit(
             detail='Закрытый проект нельзя редактировать!',
         )
 
-    if new_full_amount is not None and new_full_amount < project.invested_amount:
+    if (
+        new_full_amount is not None
+        and new_full_amount < project.invested_amount
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail='Нельзя установить значение full_amount меньше уже вложенной суммы.',
+            detail=(
+                'Нельзя установить значение full_amount '
+                'меньше уже вложенной суммы.'
+            ),
         )
 
     return project

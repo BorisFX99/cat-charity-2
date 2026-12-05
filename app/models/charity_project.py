@@ -1,13 +1,7 @@
-from datetime import datetime
-
 from sqlalchemy import (
-    Boolean,
     CheckConstraint,
-    DateTime,
-    Integer,
     String,
     Text,
-    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -16,7 +10,10 @@ from app.core.db import Base, CommonMixin, InvestmentMixin
 
 class CharityProject(InvestmentMixin, CommonMixin, Base):
     __table_args__ = (
-        CheckConstraint('length(name) >= 5', name='ck_charityproject_name_min'),
+        CheckConstraint(
+            'length(name) >= 5',
+            name='ck_charityproject_name_min'
+        ),
         CheckConstraint(
             'length(description) >= 10',
             name='ck_charityproject_description_min',

@@ -40,7 +40,8 @@ class CharityProjectCreate(CharityProjectBase):
 
     model_config = ConfigDict(
         str_strip_whitespace=True,
-        extra='forbid'  # Запрещает лишние поля, как в Swagger "Additional properties forbidden"
+        # Запрещает лишние поля, в Swagger "Additional properties forbidden"
+        extra='forbid'
     )
 
 
@@ -63,7 +64,8 @@ class CharityProjectDB(CharityProjectCreate):
 # Схема для обновления (PATCH)
 class CharityProjectUpdate(CharityProjectBase):
     # В Swagger у полей указано (string | null), поэтому все поля опциональны
-    # и по умолчанию None. Значения ограничений (min_length, max_length, >0) сохраняются.
+    # и по умолчанию None.
+    # Значения ограничений (min_length, max_length, >0) сохраняются.
     full_amount: Optional[PositiveInt] = None
 
     model_config = ConfigDict(

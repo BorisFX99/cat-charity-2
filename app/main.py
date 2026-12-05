@@ -4,12 +4,12 @@ from fastapi import FastAPI
 from app.core.config import settings
 
 # Импортируем главный роутер.
-from app.api.routers import main_router
+from app.api import main_router
 
 
 app = FastAPI(
-  title=settings.app_title,
-  description=settings.app_description
+    title=settings.app_title,
+    description=settings.app_description
 )
 
 # Подключаем роутер.

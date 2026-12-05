@@ -1,12 +1,6 @@
-from datetime import datetime
-
 from sqlalchemy import (
-    Boolean,
     CheckConstraint,
-    DateTime,
-    Integer,
-    Text,
-    func,
+    Text
 )
 from sqlalchemy.orm import Mapped, mapped_column
 

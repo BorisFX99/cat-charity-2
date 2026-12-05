@@ -1,23 +1,22 @@
 from typing import Annotated
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_async_session
-from app.crud.charity_project import charity_project_crud
-from app.api.validators import (
-    check_name_duplicate,
-    check_charity_project_exists,
-    check_project_before_edit,
-    check_project_before_delete,
-)
-from app.schemas.charity_project import (
+
+from app.schemas import (
     CharityProjectCreate,
     CharityProjectDB,
     CharityProjectUpdate,
 )
-# Импорт сервиса инвестирования (пока закомментирован, так как файла еще нет)
-# from app.services.investing import invest_in_new_project
+from app.crud import charity_project_crud
+from app.api.validators import (
+    check_name_duplicate,
+    check_project_before_edit,
+    check_project_before_delete,
+)
+from app.services import invest_funds
+
 
 router = APIRouter()
 
@@ -28,19 +27,33 @@ SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
     '/',
     response_model=CharityProjectDB,
     response_model_exclude_none=True,
+    summary='Создать целевой проект',
+    description=(
+        'Создает новый проект и автоматически распределяет '
+        'на него свободные средства из пожертвований.'
+    )
 )
 async def create_new_charity_project(
     project: CharityProjectCreate,
     session: SessionDep,
 ):
-    # Проверяем, что имя проекта уникально 
+    # Проверяем, что имя проекта уникально
     await check_name_duplicate(project.name, session)
 
-    # Создаем проект
-    new_project = await charity_project_crud.create(project, session)
+    # 1. Создаем проект, но НЕ коммитим (флаг commit=False)
+    new_project = await charity_project_crud.create(
+        project, session, commit=False
+    )
 
-    # TODO: Здесь должен быть вызов сервиса инвестирования свободных средств
-    # new_project = await invest_in_new_project(new_project, session)
+    # 2. Запускаем инвестирование свободных средств
+    await invest_funds(session)
+
+    # 3. Только теперь сохраняем всё разом в БД
+    await session.commit()
+
+    # 4. Обновляем объект из БД, чтобы вернуть актуальные данные
+    # (ведь invested_amount мог измениться после invest_funds)
+    await session.refresh(new_project)
 
     return new_project
 
@@ -49,6 +62,8 @@ async def create_new_charity_project(
     '/',
     response_model=list[CharityProjectDB],
     response_model_exclude_none=True,
+    summary='Показать список всех целевых проектов',
+    description='Возвращает список всех проектов либо вернется пустой массив.'
 )
 async def get_all_charity_projects(
     session: SessionDep,
@@ -62,6 +77,11 @@ async def get_all_charity_projects(
     '/{project_id}',
     response_model=CharityProjectDB,
     response_model_exclude_none=True,
+    summary='Редактировать целевой проект',
+    description=(
+        'Закрытый проект нельзя редактировать; '
+        'Нельзя установить требуемую сумму меньше уже вложенной.'
+    )
 )
 async def partially_update_charity_project(
     project_id: int,
@@ -89,6 +109,10 @@ async def partially_update_charity_project(
     '/{project_id}',
     response_model=CharityProjectDB,
     response_model_exclude_none=True,
+    summary='Удалить целевой проект',
+    description=(
+        'Нельзя удалить проект, в который уже были инвестированы средства.'
+    )
 )
 async def remove_charity_project(
     project_id: int,

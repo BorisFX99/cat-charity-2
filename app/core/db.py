@@ -16,6 +16,7 @@ class Base(DeclarativeBase):
     pass
 
 
+# Общий абстрактный класс для всех моделей
 class CommonMixin:
 
     __abstract__ = True
@@ -29,13 +30,21 @@ class CommonMixin:
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
 
-# Абстрактный класс общих полей
+# Абстрактный класс только для моделей инвестирования
 class InvestmentMixin:
     __abstract__ = True
 
     full_amount: Mapped[int] = mapped_column(Integer, nullable=False)
-    invested_amount: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    fully_invested: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    invested_amount: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0
+    )
+    fully_invested: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
 
     # Передаётся функция
     create_date: Mapped[datetime] = mapped_column(

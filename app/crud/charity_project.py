@@ -3,8 +3,8 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.crud.base import CRUDBase
-from app.models.charity_project import CharityProject
+from app.crud import CRUDBase
+from app.models import CharityProject
 
 
 class CRUDCharityProject(CRUDBase):
@@ -27,12 +27,13 @@ class CRUDCharityProject(CRUDBase):
         session: AsyncSession,
     ) -> list[CharityProject]:
         """
-        Возвращает все открытые проекты, отсортированные по дате создания (FIFO).
+        Возвращает все открытые проекты,
+        отсортированные по дате создания (FIFO).
         Пригодится в сервисе, когда будем распределять новое пожертвование.
         """
         db_projects = await session.execute(
             select(CharityProject).where(
-                CharityProject.fully_invested == False
+                CharityProject.fully_invested.is_(False)
             ).order_by(CharityProject.create_date)
         )
         return list(db_projects.scalars().all())
