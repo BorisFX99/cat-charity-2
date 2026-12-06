@@ -69,16 +69,17 @@ uvicorn app.main:app --reload
 
 ## 📂 Структура проекта
 
-**app/**
- ├── **api/**            # Роутеры и валидаторы (endpoints, validators.py)
- ├── **core/**           # Настройки (config.py), база данных (db.py)
- ├── **crud/**           # Слой работы с БД (CRUDBase и наследники)
- ├── **models/**         # ORM-модели (SQLAlchemy)
- ├── **schemas/**        # Pydantic-схемы (валидация и сериализация)
- ├── **services/**       # Бизнес-логика (инвестирование)
- └── **main.py**         # Точка входа в приложение
-**alembic/**             # Миграции
-**tests/**               # Тесты
+```text
+app/
+├── api/            # Роутеры и валидаторы (endpoints, validators.py)
+├── core/           # Настройки (config.py), база данных (db.py)
+├── crud/           # Слой работы с БД (CRUDBase и наследники)
+├── models/         # ORM-модели (SQLAlchemy)
+├── schemas/        # Pydantic-схемы (валидация и сериализация)
+├── services/       # Бизнес-логика (инвестирование)
+└── main.py         # Точка входа в приложение
+alembic/            # Миграции
+tests/              # Тесты
 
 
 ## 🔒 Валидация и обработка ошибок
