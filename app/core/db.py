@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Integer, Boolean, DateTime
+from sqlalchemy import Integer, Boolean, DateTime, CheckConstraint
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
 from sqlalchemy.orm import (
@@ -34,6 +34,12 @@ class CommonMixin:
 class InvestmentMixin:
     __abstract__ = True
 
+    __table_args__ = (
+        CheckConstraint(
+            'full_amount > 0',
+            name='ck_full_amount_positive',
+        ),
+    )
     full_amount: Mapped[int] = mapped_column(Integer, nullable=False)
     invested_amount: Mapped[int] = mapped_column(
         Integer,

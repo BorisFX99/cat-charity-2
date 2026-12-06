@@ -1,4 +1,5 @@
 from fastapi import HTTPException, status
+from app.constants import ErrorMessage
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud import charity_project_crud
@@ -16,7 +17,7 @@ async def check_name_duplicate(
     if project_id is not None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail='Проект с таким именем уже существует!',
+            detail=ErrorMessage.PROJECT_NAME_EXISTS,
         )
 
 
@@ -29,7 +30,7 @@ async def check_charity_project_exists(
     if project is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail='Целевой проект не найден!',
+            detail=ErrorMessage.PROJECT_NOT_FOUND,
         )
     return project
 
@@ -50,7 +51,7 @@ async def check_project_before_edit(
     if project.fully_invested:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail='Закрытый проект нельзя редактировать!',
+            detail=ErrorMessage.PROJECT_CLOSED,
         )
 
     if (
@@ -59,10 +60,7 @@ async def check_project_before_edit(
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=(
-                'Нельзя установить значение full_amount '
-                'меньше уже вложенной суммы.'
-            ),
+            detail=ErrorMessage.INVALID_FULL_AMOUNT
         )
 
     return project
@@ -82,7 +80,7 @@ async def check_project_before_delete(
     if project.fully_invested or project.invested_amount > 0:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail='В проект были внесены средства, не подлежит удалению!',
+            detail=ErrorMessage.PROJECT_HAS_INVESTMENTS,
         )
 
     return project
